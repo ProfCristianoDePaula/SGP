@@ -1,0 +1,260 @@
+@model SGP.Models.Ficha
+
+@{
+    ViewData["Title"] = "Inserir Nova Ficha";
+}
+
+<div class="container mt-3">
+    <h1 class="text-center display-5 mb-3">Cadastrar Nova Ficha</h1>
+
+    <form asp-action="Create" class="bg-light p-4 rounded-1">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label asp-for="DataEntrada" class="control-label"></label>
+                    <input asp-for="DataEntrada" type="text" readonly="readonly" class="form-control"
+                           value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                    <span asp-validation-for="DataEntrada" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label asp-for="ClienteId" class="control-label"></label>
+                    <select asp-for="ClienteId" class="form-control" asp-items="ViewBag.ClienteId">
+                        <option value="">Selecione um cliente</option>
+                    </select>
+                    <span asp-validation-for="ClienteId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label asp-for="Pedido" class="control-label"></label>
+                    <input asp-for="Pedido" class="form-control" />
+                    <span asp-validation-for="Pedido" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label asp-for="NrFicha" class="control-label"></label>
+                    <input asp-for="NrFicha" class="form-control" />
+                    <span asp-validation-for="NrFicha" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label asp-for="Referencia" class="control-label"></label>
+                    <input asp-for="Referencia" class="form-control" />
+                    <span asp-validation-for="Referencia" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label asp-for="TipoId" class="control-label"></label>
+                    <select asp-for="TipoId" class="form-control" asp-items="ViewBag.TipoId">
+                        <option value="">Selecione o tipo de calçado</option>
+                    </select>
+                    <span asp-validation-for="TipoId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label asp-for="Pares" class="control-label"></label>
+                    <input type="number" min="0" step="1" asp-for="Pares" class="form-control" id="Pares" />
+                    <span asp-validation-for="Pares" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label asp-for="DataEntrega" class="control-label"></label>
+                    <input asp-for="DataEntrega" class="form-control" />
+                    <span asp-validation-for="DataEntrega" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label asp-for="ValorUnitario" class="control-label"></label>
+                    <input type="number" min="0" step="0.01" onblur="calcularTotal()" id="ValorUnitario" asp-for="ValorUnitario" class="form-control" />
+                    <span asp-validation-for="ValorUnitario" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-group">
+                    <label asp-for="ValorTotal" class="control-label"></label>
+                    <input asp-for="ValorTotal" type="number" min="0" step="0.01" id="ValorTotal" readonly="readonly" class="form-control" />
+                    <span asp-validation-for="ValorTotal" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-3">
+            <div class="col">
+
+                <div class="row bg-white p-3">
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label for="MaterialId" class="control-label">Material</label>
+                            <select for="MaterialId" id="MaterialId" class="form-control" asp-items="ViewBag.MaterialId">
+                                <option value="">Selecione um material</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label for="CorId" class="control-label">Cor</label>
+                            <select for="CorId" id="CorId" class="form-control" asp-items="ViewBag.CorId">
+                                <option value="">Selecione uma cor</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md">
+                        <div class="form-group">
+                            <label class="control-label">.</label>
+                            <button id="btnAdicionar" onclick="adicionarItem()" type="button" class="btn btn-secondary rounded-2 w-100">Adicionar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row bg-white mb-3 p-3">
+                    <div class="col-md table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Material</th>
+                                    <th>Cor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="Observacoes" class="control-label"></label>
+                    <textarea rows="3" asp-for="Observacoes" class="form-control"></textarea>
+                    <span asp-validation-for="Observacoes" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <div>
+                    <a class="btn btn-outline-secondary rounded-2 w-100" asp-action="Index">Cancelar</a>
+                </div>
+            </div>
+
+            <div class="col-md">
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    <input type="submit" value="Salvar" class="btn btn-primary rounded-2 w-100" />
+                </div>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        var materiaisAdicionados = [];
+        var coresAdicionadas = [];
+
+        function adicionarItem() {
+            var materialSelect = document.getElementById("MaterialId");
+            var corSelect = document.getElementById("CorId");
+
+            var materialId = materialSelect.value;
+            var materialNome = materialSelect.options[materialSelect.selectedIndex].text;
+            var corId = corSelect.value;
+            var corNome = corSelect.options[corSelect.selectedIndex].text;
+
+            if (materialId && corId) {
+                materiaisAdicionados.push(materialId);
+                coresAdicionadas.push(corId);
+
+                var table = document.querySelector(".table tbody");
+                var row = table.insertRow();
+                var cell1 = row.insertCell(0);
+                var cell2 = row.insertCell(1);
+                var cell3 = row.insertCell(2);
+
+                cell1.innerHTML = materialNome;
+                cell2.innerHTML = corNome;
+                cell3.innerHTML = '<button type="button" class="btn btn-sm btn-danger" onclick="removerItem(this)">Remover</button>';
+
+                atualizarInputsHidden();
+
+                materialSelect.value = "";
+                corSelect.value = "";
+            }
+        }
+
+        function atualizarInputsHidden() {
+            document.getElementById("MateriaisIds").value = materiaisAdicionados.join(",");
+            document.getElementById("CoresIds").value = coresAdicionadas.join(",");
+        }
+
+        function removerItem(button) {
+            var row = button.closest("tr");
+            var index = row.rowIndex - 1;
+            materiaisAdicionados.splice(index, 1);
+            coresAdicionadas.splice(index, 1);
+            row.remove();
+            atualizarInputsHidden();
+        }
+
+        function calcularTotal() {
+            const quantidade = document.getElementById('Pares').value;
+            const valorUnitario = document.getElementById('ValorUnitario').value;
+            const valorTotalField = document.getElementById('ValorTotal');
+
+            // Validar quantidade - deve ser inteiro positivo
+            if (!quantidade || isNaN(quantidade) || !Number.isInteger(Number(quantidade)) || Number(quantidade) <= 0) {
+                valorTotalField.value = '';
+                alert('Quantidade deve ser um número inteiro positivo.');
+                return;
+            }
+
+            // Validar valor unitário - deve ser número positivo
+            if (!valorUnitario || isNaN(valorUnitario) || Number(valorUnitario) <= 0) {
+                valorTotalField.value = '';
+                alert('Valor unitário deve ser um número positivo.');
+                return;
+            }
+
+            // Calcular e inserir valor total
+            const valorTotal = Number(quantidade) * Number(valorUnitario);
+            valorTotalField.value = valorTotal.toFixed(2);
+        }
+    </script>
+
+    <input type="hidden" id="MateriaisIds" name="MateriaisIds" />
+    <input type="hidden" id="CoresIds" name="CoresIds" />
+}
